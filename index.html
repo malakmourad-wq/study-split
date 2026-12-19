@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Split · Session planner</title>
+<style>
+*{box-sizing:border-box}
+:root{--wine:#762342;--ink:#301d2b;--line:#e3dce0;--soft:#71616b;--paper:#fff;--tint:#f8f5f6}
+body{margin:0;background:var(--tint);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main{width:min(1080px,94%);margin:auto;padding-bottom:3rem}
+header,.row,.times,.task,.heading,.brand,button{display:flex;align-items:center;gap:.7rem}
+header,.heading,.row{justify-content:space-between}
+header{padding:1.3rem 0;border-bottom:1px solid var(--line);margin-bottom:clamp(1.3rem,5vw,3rem)}
+.brand{font: bold 1.6rem Georgia,serif;letter-spacing:-1px}
+.brand svg{width:34px;fill:var(--wine)}
+button,input,select{font:inherit;color:inherit;border:1px solid var(--line);background:white;border-radius:10px;min-width:0;padding:.7rem}
+button{font-size:.92rem;cursor:pointer;font-weight:600;justify-content:center}
+button:hover{background:#f7e9ee;color:var(--wine)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #cd718d;outline-offset:2px}
+.primary{background:var(--wine);color:white;border-color:var(--wine);padding:.72rem 1.2rem}
+h1,h2,p{margin:0}
+h1{font:normal clamp(2.2rem,5vw,3.6rem)/1.1 Georgia,serif;letter-spacing:-.04em}
+h1 em{color:var(--wine)}
+.intro{color:var(--soft);margin:.65rem 0 1.7rem}
+.columns{display:grid;grid-template-columns: .97fr 1.03fr;gap:1.4rem;align-items:start}
+.panel{border-radius:22px;background:white;border:1px solid var(--line);overflow:hidden;box-shadow:0 6px 22px #4b193309}
+.pad{padding:clamp(1.1rem,3vw,2rem)}
+h2{font-size:1.2rem;letter-spacing:-.025em}
+label,small,.label{font-size:.89rem;color:var(--soft);font-weight:500}
+.times{margin:1.1rem 0 1.6rem}
+.times label{width:50%}
+.times input,select{display:block;width:100%;margin-top:.35rem;height:48px;color:var(--ink);font-size:1rem}
+select{appearance:none;background:linear-gradient(45deg,transparent 50%,#715563 50%) right 19px center/6px 6px no-repeat,linear-gradient(135deg,#715563 50%,transparent 50%) right 13px center/6px 6px no-repeat;padding-right:2rem}
+.task{margin:.65rem 0;display:grid;grid-template-columns:minmax(0,1fr) 76px 32px;gap:.5rem}
+.subject{border-left:5px solid var(--stripe);padding-left:.75rem}
+.remove{border:none;background:transparent;font-size:1.4rem;line-height:1;color:var(--soft);padding:.4rem}
+#add{width:100%;border:1px dashed #b898a6;color:var(--wine);margin-top:1rem;background:#fcf8fa}
+#add:hover{background:#f7e9ee}
+#reset{border:none;background:transparent;color:var(--wine);padding:.4rem 0}
+.units{margin-right:2.65rem;width:76px;text-align:center}
+.top{background:#5a1632;color:#fff;position:relative;isolation:isolate;overflow:hidden}
+.top:after{content:"";position:absolute;z-index:-1;width:202px;height:202px;right:-55px;top:-60px;border-radius:50%;background:repeating-radial-gradient(circle,#ffffff27 0 1px,transparent 2px 10px);opacity:.65}
+.kicker{font-size:.77rem;font-weight:650;letter-spacing:.16em;color:#f3ccdb;text-transform:uppercase}
+#span{font:normal clamp(2rem,4vw,3rem)/1.3 Georgia,serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:.35rem 0}
+#stats{font-size:.94rem;color:#fceaf1}
+#bar{height:9px;display:flex;gap:3px;border-radius:4px;overflow:hidden;margin-top:1.25rem}
+#progress{font-weight:600;color:var(--wine)}
+#list{list-style:none;margin:1rem 0 0;padding:0}
+li{padding:.85rem 0;border-top:1px solid #eee6ea;display:grid;align-items:center;grid-template-columns:4.5rem 1fr auto;gap:.45rem}
+li span{overflow-wrap:anywhere}
+time{font-size:.9rem;font-variant-numeric:tabular-nums;font-weight:600}
+li label{display:flex;align-items:center;gap:.75rem;font-size:1rem;color:var(--ink);cursor:pointer}
+input[type=checkbox]{margin:0;width:19px;height:19px;flex-shrink:0;accent-color:var(--wine);cursor:pointer}
+input:checked+span{text-decoration:line-through;color:var(--soft)}
+.rest{color:var(--soft);font-size:.9rem;padding:.55rem 0}
+.rest span{padding-left:1.95rem}
+#error{color:#9b2136;display:block;margin-top:.6rem}
+#error:empty{display:none}
+@media(max-width:800px){.columns{grid-template-columns:1fr}main{max-width:540px}}
+@media(max-width:440px){.pad{padding:1rem}.task{grid-template-columns:minmax(0,1fr) 62px 26px;gap:.35rem}.units{width:62px;margin-right:1.95rem}li{grid-template-columns:3.6rem 1fr auto}.times{gap:.5rem}.brand{font-size:1.35rem}input,select{padding:.55rem}.primary{padding:.65rem .9rem}}
+@media print{body{background:white}header button,.intro,h1,#controls{display:none}.columns{display:block}.top,.top *{color:black!important;background:white}.panel{box-shadow:none}li{break-inside:avoid}header{margin-bottom:1rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M1 8Q10 7 16 14V32Q10 26 1 27Z M35 8Q26 7 20 14V32Q26 26 35 27Z M18 1L22 6 18 11 14 6Z"/></svg>Study Split</div>
+<button class="primary" id="print">Print plan</button>
+</header>
+<h1>Plan your <em>study session.</em></h1>
+<p class="intro">Set your start time and minutes per subject. Your schedule updates as you type.</p>
+<div class="columns">
+<section class="panel pad" id="controls">
+<div class="heading"><h2>Session setup</h2><button id="reset">Reset example</button></div>
+<div class="times">
+<label>Start time<input id="start" type="time" value="18:00" required></label>
+<label>Break length<select id="gap"><option value="0">No breaks</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option></select></label>
+</div>
+<div class="row label"><span>Subject</span><span class="units">Minutes</span></div>
+<div id="tasks"></div>
+<button id="add">＋ Add subject</button>
+<small id="error" role="alert"></small>
+</section>
+<section class="panel" aria-label="Generated plan">
+<div class="top pad" aria-live="polite">
+<div class="kicker">Your schedule</div>
+<div id="span"></div><p id="stats"></p><div id="bar" aria-hidden="true"></div>
+</div>
+<div class="pad">
+<div class="heading"><h2>Checklist</h2><small id="progress" aria-live="polite"></small></div>
+<ol id="list"></ol>
+</div>
+</section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const palette = ['#e98da4','#85c9be','#efbc6f','#b5a5ec'];
+const tasks = get('tasks');
+
+// All calculations use minutes since midnight. Keep the day when crossing midnight.
+function clock(minutes) {
+    const day = Math.floor(minutes / 1440);
+    const hour = Math.floor(minutes / 60) % 24;
+    const twoDigits = n => String(n).padStart(2, '0');
+    return twoDigits(hour) + ':' + twoDigits(minutes % 60) + (day ? ' +'+day+'d' : '');
+}
+
+function makePlan(start, subjects, gap) {
+    let cursor = start;
+    const parts = [];
+    subjects.forEach((subject, i) => {
+        if (i > 0 && gap > 0) {
+            parts.push({start:cursor, minutes:gap, rest:true});
+            cursor += gap;
+        }
+        parts.push({...subject, start:cursor});
+        cursor += subject.minutes;
+    });
+    return {parts, end:cursor};
+}
+
+// Only the fixed editor markup uses HTML. User input is displayed as plain text.
+function addSubject(name = '', minutes = 25) {
+    const row = document.createElement('div');
+    row.className = 'task';
+    row.innerHTML = '<input class="subject" placeholder="New subject" maxlength="55"><input type="number" min="1" max="240" required><button class="remove">×</button>';
+    row.children[0].value = name;
+    row.children[1].value = minutes;
+    row.children[2].onclick = () => {
+        if (tasks.children.length > 1) row.remove();
+        refresh();
+    };
+    tasks.append(row);
+    return row;
+}
+
+function updateProgress() {
+    const finished = get('list').querySelectorAll(':checked').length;
+    get('progress').textContent = finished + ' of ' + tasks.children.length + ' done';
+}
+
+function drawPart(part) {
+    const segment = document.createElement('div');
+    segment.style.flex = part.minutes;
+    segment.style.background = part.rest ? '#ffffff69' : part.color;
+    get('bar').append(segment);
+    const line = document.createElement('li');
+    const time = document.createElement('time');
+    time.textContent = clock(part.start);
+    const label = document.createElement(part.rest ? 'span' : 'label');
+    if (part.rest) {
+        line.className = 'rest';
+        label.textContent = 'Break';
+    } else {
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.checked = part.row.dataset.done === 'yes';
+        box.onchange = () => {
+            part.row.dataset.done = box.checked ? 'yes' : 'no';
+            updateProgress();
+        };
+        const text = document.createElement('span');
+        text.textContent = part.name;
+        label.append(box, text);
+    }
+    const duration = document.createElement('small');
+    duration.textContent = part.minutes + ' min';
+    line.append(time, label, duration);
+    get('list').append(line);
+}
+
+function refresh() {
+    const subjects = [...tasks.children].map((row, i) => {
+        const [name, duration, remove] = row.children;
+        const color = palette[i % palette.length];
+        row.style.setProperty('--stripe', color);
+        name.setAttribute('aria-label','Subject '+(i+1));
+        duration.setAttribute('aria-label','Minutes for subject '+(i+1));
+        remove.setAttribute('aria-label','Remove subject '+(i+1));
+        remove.disabled = tasks.children.length === 1;
+        remove.style.visibility = remove.disabled ? 'hidden' : 'visible';
+        return {row, color, name:name.value.trim() || 'Subject '+(i+1), minutes:duration.valueAsNumber};
+    });
+    get('add').disabled = subjects.length >= 8;
+    get('add').textContent = subjects.length >= 8 ? '8 subjects maximum' : '＋ Add subject';
+    for (const id of ['span','stats','bar','list','progress','error']) get(id).replaceChildren();
+    const invalid = subjects.some(s => !Number.isInteger(s.minutes) || s.minutes<1 || s.minutes>240);
+    get('print').disabled = invalid || !get('start').value;
+    if (get('print').disabled) {
+        get('span').textContent = 'Check your plan';
+        get('error').textContent = invalid ? 'Use 1 to 240 whole minutes per subject.' : 'Choose a start time.';
+        return;
+    }
+    const [h,m] = get('start').value.split(':').map(Number);
+    const start = h*60 + m;
+    const gap = Number(get('gap').value);
+    const {parts, end} = makePlan(start, subjects, gap);
+    const breaks = gap * (subjects.length - 1);
+    get('span').textContent = clock(start) + ' – ' + clock(end);
+    get('stats').textContent = (end-start-breaks)+' min focus  ·  '+breaks+' min breaks';
+    parts.forEach(drawPart);
+    updateProgress();
+}
+
+function reset() {
+    tasks.replaceChildren();
+    get('start').value = '18:00';
+    get('gap').value = '5';
+    addSubject('C++ practice',45);
+    addSubject('Calculus',30);
+    addSubject('Physics',35);
+    refresh();
+}
+get('controls').oninput = event => {
+    const row = event.target.closest('.task');
+    if (row) row.dataset.done = 'no';
+    refresh();
+};
+get('add').onclick = () => {
+    const row = addSubject();
+    refresh();
+    row.children[0].focus();
+};
+get('print').onclick = () => window.print();
+get('reset').onclick = reset;
+reset();
+</script>
+</body>
+</html>
